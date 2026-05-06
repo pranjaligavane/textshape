@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextShape Studio – Turn Images into Art</title>
+  <meta name="description" content="Transform any image into stunning artistic text compositions. Upload, customize, and export beautiful text-art designs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Dancing+Script:wght@400;700&family=Roboto+Slab:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-animated">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">✦</span>
+      <span class="logo-text">TextShape <em>Studio</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" id="navEditor">Editor</button>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btnRemix">⟳ Remix</button>
+      <button class="btn-primary" id="btnExport">↓ Export</button>
+    </div>
+  </header>
+
+  <!-- Main App -->
+  <main class="app-layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="panel panel-left" id="panelLeft">
+      <button class="mobile-panel-close" type="button" aria-label="Close panel">×</button>
+
+      <!-- Upload Section -->
+      <section class="panel-section" id="sectionUpload">
+        <h3 class="section-title">📷 Image</h3>
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">⬆</div>
+          <p>Drop image here or <label for="fileInput" class="upload-link">browse</label></p>
+          <p class="upload-sub">PNG, JPG, SVG supported</p>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+        <div class="upload-thumb" id="uploadThumb" style="display:none">
+          <img id="thumbImg" alt="Uploaded" />
+          <button class="thumb-remove" id="thumbRemove">✕</button>
+        </div>
+
+        <!-- Image Processing -->
+        <div class="sub-section" id="imgControls" style="display:none">
+          <label class="ctrl-label">Edge Detection Mode</label>
+          <div class="btn-group" id="edgeModeGroup">
+            <button class="tog-btn active" data-val="edges">Edges</button>
+            <button class="tog-btn" data-val="silhouette">Silhouette</button>
+            <button class="tog-btn" data-val="original">Original</button>
+          </div>
+          <label class="ctrl-label">Threshold <span id="threshVal">128</span></label>
+          <input type="range" class="slider" id="sliderThreshold" min="0" max="255" value="128" />
+          <label class="ctrl-label">Contrast <span id="contrastVal">1.0</span></label>
+          <input type="range" class="slider" id="sliderContrast" min="0.5" max="3" step="0.1" value="1.0" />
+          <label class="ctrl-label toggle-row">
+            Remove BG (Auto)
+            <input type="checkbox" id="chkRemoveBg" class="toggle-input" />
+            <span class="toggle-track"></span>
+          </label>
+          <label class="ctrl-label toggle-row">
+            Simplify Shape
+            <input type="checkbox" id="chkSimplify" class="toggle-input" />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Text Section -->
+      <section class="panel-section" id="sectionText">
+        <textarea id="textInput" class="text-area" placeholder="Paste 200+ words here for best results…" rows="5">Love is not just a feeling — it is a choice, a commitment made every single day with open hands and a willing heart. In your arms I found my home, in your eyes I found my peace. You are my forever and always, my sunshine through the rain, my constant in a world of endless change. I love you more than words can say, more than stars can count, more than oceans can hold. Love is the warmth of a morning where I wake up thinking of you, the quiet comfort of knowing you exist somewhere in this world loving me back. It is the courage to be vulnerable, the grace to forgive, the joy of choosing you again and again across every season of life. You are the poem I never knew how to write, the song that plays in my heart when everything else goes quiet. My love for you is not perfect but it is real, it is deep, it is endless, it is mine to give and yours to keep forever and always no matter what the storms of life may bring. I would choose you in a hundred lifetimes, in a hundred worlds, in any version of reality. You are my beginning and my ending and everything beautiful in between.</textarea>
+        <span id="wordCounter" style="font-size:10px;color:#34d399;">— words</span>
+
+        <label class="ctrl-label">Mood Suggestions</label>
+        <div class="mood-chips" id="moodChips">
+          <button class="chip" data-mood="romantic">💕 Romantic</button>
+          <button class="chip" data-mood="dreamy">🌙 Dreamy</button>
+          <button class="chip" data-mood="energetic">⚡ Energetic</button>
+          <button class="chip" data-mood="sad">🌧 Melancholy</button>
+          <button class="chip" data-mood="minimal">◻ Minimal</button>
+        </div>
+      </section>
+
+      <!-- Font & Style -->
+      <section class="panel-section" id="sectionTypo">
+        <h3 class="section-title">🔤 Typography</h3>
+        <label class="ctrl-label">Font Family</label>
+        <select class="select" id="fontFamily">
+          <option value="Inter">Inter (Sans-serif)</option>
+          <option value="Playfair Display">Playfair Display (Serif)</option>
+          <option value="Space Mono">Space Mono (Typewriter)</option>
+          <option value="Dancing Script">Dancing Script (Handwritten)</option>
+          <option value="Roboto Slab">Roboto Slab (Slab)</option>
+        </select>
+
+        <label class="ctrl-label">Font Size <span id="fontSizeVal">12</span>px</label>
+        <input type="range" class="slider" id="sliderFontSize" min="6" max="32" value="12" />
+
+        <label class="ctrl-label">Text Color</label>
+        <div class="color-row">
+          <input type="color" id="textColor" class="color-swatch" value="#ffffff" />
+          <span id="textColorHex">#ffffff</span>
+        </div>
+
+        <label class="ctrl-label">Text Effect</label>
+        <div class="btn-group wrap-group" id="textEffectGroup">
+          <button class="tog-btn active" data-val="none">None</button>
+          <button class="tog-btn" data-val="glow">Glow</button>
+          <button class="tog-btn" data-val="outline">Outline</button>
+          <button class="tog-btn" data-val="gradient">Gradient</button>
+          <button class="tog-btn" data-val="blur">Blur</button>
+        </div>
+
+        <label class="ctrl-label">Density</label>
+        <div class="btn-group" id="densityGroup">
+          <button class="tog-btn" data-val="tight">Tight</button>
+          <button class="tog-btn active" data-val="medium">Medium</button>
+          <button class="tog-btn" data-val="loose">Loose</button>
+        </div>
+
+        <label class="ctrl-label">Direction</label>
+        <div class="btn-group" id="directionGroup">
+          <button class="tog-btn active" data-val="horizontal">— Horiz</button>
+          <button class="tog-btn" data-val="vertical">| Vert</button>
+          <button class="tog-btn" data-val="angled">/ Angle</button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CANVAS AREA -->
+    <section class="canvas-area" id="canvasArea">
+      <div class="canvas-toolbar">
+        <div class="zoom-controls">
+          <button class="icon-btn" id="btnZoomOut">−</button>
+          <span id="zoomLevel">100%</span>
+          <button class="icon-btn" id="btnZoomIn">+</button>
+          <button class="icon-btn" id="btnZoomFit">⤢</button>
+        </div>
+        <div class="canvas-actions">
+          <button class="icon-btn" id="btnAnimate" title="Animate Text">▶ Animate</button>
+          <button class="icon-btn" id="btnAudioMode" title="Audio Reactive">🎵 Audio</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="mainCanvas" width="800" height="800"></canvas>
+          <div class="canvas-placeholder" id="canvasPlaceholder">
+            <div class="placeholder-icon">✦</div>
+            <p>Upload an image to begin</p>
+            <p class="placeholder-sub">Or choose a template below</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Templates Bar -->
+      <div class="templates-bar" id="templatesBar">
+        <span class="templates-label">Quick Start:</span>
+        <button class="tpl-chip" data-tpl="love">💌 Love Letter</button>
+        <button class="tpl-chip" data-tpl="album">🎵 Album Cover</button>
+        <button class="tpl-chip" data-tpl="quote">💬 Aesthetic Quote</button>
+        <button class="tpl-chip" data-tpl="poster">🖼 Minimal Poster</button>
+        <button class="tpl-chip" data-tpl="dreamy">🌙 Dreamy</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel panel-right" id="panelRight">
+      <button class="mobile-panel-close" type="button" aria-label="Close panel">×</button>
+
+      <section class="panel-section" id="sectionBg">
+        <h3 class="section-title">🎨 Background</h3>
+        <label class="ctrl-label">Type</label>
+        <div class="btn-group" id="bgTypeGroup">
+          <button class="tog-btn active" data-val="solid">Solid</button>
+          <button class="tog-btn" data-val="gradient">Gradient</button>
+          <button class="tog-btn" data-val="animated">Animated</button>
+        </div>
+
+        <div id="bgSolidOpts">
+          <label class="ctrl-label">Color</label>
+          <div class="color-row">
+            <input type="color" id="bgColor" class="color-swatch" value="#000000" />
+            <span id="bgColorHex">#000000</span>
+          </div>
+        </div>
+
+        <div id="bgGradientOpts" style="display:none">
+          <label class="ctrl-label">From</label>
+          <input type="color" id="gradFrom" class="color-swatch" value="#1a1a2e" />
+          <label class="ctrl-label">To</label>
+          <input type="color" id="gradTo" class="color-swatch" value="#e91e8c" />
+          <label class="ctrl-label">Style</label>
+          <div class="btn-group" id="gradStyleGroup">
+            <button class="tog-btn active" data-val="linear">Linear</button>
+            <button class="tog-btn" data-val="radial">Radial</button>
+          </div>
+        </div>
+
+        <div id="bgAnimatedOpts" style="display:none">
+          <label class="ctrl-label">Animation</label>
+          <div class="btn-group" id="bgAnimGroup">
+            <button class="tog-btn active" data-val="shimmer">Shimmer</button>
+            <button class="tog-btn" data-val="nebula">Nebula</button>
+            <button class="tog-btn" data-val="sky">Sky</button>
+          </div>
+        </div>
+
+        <label class="ctrl-label" style="margin-top:12px">Auto Palette</label>
+        <button class="btn-secondary" id="btnExtractPalette">Extract from Image</button>
+        <div class="palette-swatches" id="paletteSwatch"></div>
+      </section>
+
+      <!-- Animation -->
+      <section class="panel-section">
+        <h3 class="section-title">✨ Animation</h3>
+        <label class="ctrl-label toggle-row">
+          Typing Effect
+          <input type="checkbox" id="chkTyping" class="toggle-input" />
+          <span class="toggle-track"></span>
+        </label>
+        <label class="ctrl-label toggle-row">
+          Fade-In Effect
+          <input type="checkbox" id="chkFadeIn" class="toggle-input" />
+          <span class="toggle-track"></span>
+        </label>
+        <label class="ctrl-label toggle-row">
+          Layered Text (BG)
+          <input type="checkbox" id="chkLayered" class="toggle-input" />
+          <span class="toggle-track"></span>
+        </label>
+        <label class="ctrl-label">Animation Speed <span id="animSpeedVal">1.0</span>x</label>
+        <input type="range" class="slider" id="sliderAnimSpeed" min="0.2" max="3" step="0.1" value="1.0" />
+      </section>
+
+      <section class="panel-section" id="sectionExport">
+        <h3 class="section-title">⬇ Export</h3>
+        <label class="ctrl-label">Format</label>
+        <div class="btn-group" id="exportFormatGroup">
+          <button class="tog-btn active" data-val="png">PNG</button>
+          <button class="tog-btn" data-val="hires">Hi-Res</button>
+          <button class="tog-btn" data-val="gif">GIF</button>
+        </div>
+        <label class="ctrl-label">Preset Size</label>
+        <select class="select" id="exportSize">
+          <option value="800x800">Custom (800×800)</option>
+          <option value="1080x1080">Instagram Post (1080×1080)</option>
+          <option value="1080x1920">Instagram Story (1080×1920)</option>
+          <option value="1920x1080">Wallpaper (1920×1080)</option>
+          <option value="2560x1440">4K Wallpaper (2560×1440)</option>
+        </select>
+        <button class="btn-primary full-width" id="btnDownload" style="margin-top:12px">⬇ Download Image (PNG)</button>
+        <button class="btn-secondary full-width" id="btnSaveProject" style="margin-top:8px" title="Saves your settings as JSON, NOT the image">📋 Backup Settings (JSON)</button>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="exportModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Export Options</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-grid">
+        <button class="export-card" data-fmt="png" data-size="800x800">
+          <div class="export-icon">🖼</div>
+          <strong>PNG</strong>
+          <span>Standard 800×800</span>
+        </button>
+        <button class="export-card" data-fmt="png" data-size="1080x1080">
+          <div class="export-icon">📸</div>
+          <strong>Instagram Post</strong>
+          <span>1080×1080 PNG</span>
+        </button>
+        <button class="export-card" data-fmt="png" data-size="1080x1920">
+          <div class="export-icon">📱</div>
+          <strong>Story / Reel</strong>
+          <span>1080×1920 PNG</span>
+        </button>
+        <button class="export-card" data-fmt="png" data-size="1920x1080">
+          <div class="export-icon">🖥</div>
+          <strong>Wallpaper</strong>
+          <span>1920×1080 PNG</span>
+        </button>
+        <button class="export-card" data-fmt="gif" data-size="800x800">
+          <div class="export-icon">🎞</div>
+          <strong>Animated GIF</strong>
+          <span>800×800 GIF</span>
+        </button>
+        <button class="export-card" data-fmt="hires" data-size="2560x1440">
+          <div class="export-icon">⭐</div>
+          <strong>Hi-Res</strong>
+          <span>2560×1440 PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Tab Bar -->
+  <nav class="mobile-tabs" id="mobileTabs">
+    <button class="mob-tab" data-panel="left" data-section="sectionUpload">
+      <span class="tab-icon">📷</span>Image
+    </button>
+    <button class="mob-tab" data-panel="left" data-section="sectionText">
+      <span class="tab-icon">✍</span>Text
+    </button>
+    <button class="mob-tab" data-panel="left" data-section="sectionTypo">
+      <span class="tab-icon">🔤</span>Style
+    </button>
+    <button class="mob-tab" data-panel="right" data-section="sectionBg">
+      <span class="tab-icon">🎨</span>BG
+    </button>
+    <button class="mob-tab" data-panel="right" data-section="sectionExport">
+      <span class="tab-icon">⬇</span>Export
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Hidden processing canvas -->
+  <canvas id="processingCanvas" style="display:none"></canvas>
+
+  <script src="imageProcessor.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+  <script src="textRenderer.js"></script>
+  <script src="exportManager.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
